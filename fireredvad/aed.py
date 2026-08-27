@@ -10,6 +10,7 @@ from fireredvad.core.audio_feat import AudioFeat
 from fireredvad.core.detect_model import DetectModel
 from fireredvad.core.vad_postprocessor import VadPostprocessor
 from fireredvad.utils.param import count_model_parameters
+from fireredvad.utils.device import get_device
 
 logger = logging.getLogger(__name__)
 
@@ -40,10 +41,7 @@ class FireRedAed:
 
         # Build Model
         model = DetectModel.from_pretrained(model_dir)
-        if config.use_gpu:
-            model.cuda()
-        else:
-            model.cpu()
+        model.to(get_device(config.use_gpu))
         count_model_parameters(model)
 
         # Build Postprocessor
@@ -70,7 +68,7 @@ class FireRedAed:
         # Extract feat
         feat, dur = self.audio_feat.extract(audio)
         if self.config.use_gpu:
-            feat = feat.cuda()
+            feat = feat.to(next(self.model.parameters()).device)
 
         # Model inference
         if feat.size(0) <= self.config.chunk_max_frame:

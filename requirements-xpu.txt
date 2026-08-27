@@ -1,0 +1,7 @@
+--extra-index-url https://download.pytorch.org/whl/xpu
+torch
+numpy==1.26.1
+kaldiio==2.18.0
+kaldi_native_fbank
+soundfile==0.12.1
+textgrid
