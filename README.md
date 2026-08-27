@@ -66,7 +66,9 @@ Note: FunASR-VAD achieves low Miss Rate but at the cost of high False Alarm Rate
     pip install -r requirements-macos-arm64.txt
 
     # for windows/linux users with Nvidia GPUs
-    pip install -r requirements.txt 
+    pip install -r requirements-cuda.txt 
+    # for Linux users with Intel GPUs
+    pip install -r requirements-xpu.txt
 
     export PATH=$PWD/fireredvad/bin/:$PATH
     export PYTHONPATH=$PWD/:$PYTHONPATH
@@ -123,6 +125,10 @@ $ vad.py --use_gpu 0 --model_dir pretrained_models/FireRedVAD/VAD --smooth_windo
     --min_speech_frame 20 --max_speech_frame 2000 --min_silence_frame 20 --merge_silence_frame 0 \
     --extend_speech_frame 0 --chunk_max_frame 30000 --write_textgrid 1 \
     --wav_path assets/hello_zh.wav --output out/vad.txt --save_segment_dir out/vad
+
+# Use an available CUDA or Intel XPU device automatically
+$ vad.py --use_gpu 1 --model_dir pretrained_models/FireRedVAD/VAD \
+    --wav_path assets/hello_zh.wav --output out/vad.txt
 
 $ stream_vad.py --help
 $ stream_vad.py --use_gpu 0 --model_dir pretrained_models/FireRedVAD/Stream-VAD --smooth_window_size 5 --speech_threshold 0.4 \

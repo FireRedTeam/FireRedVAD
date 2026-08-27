@@ -13,6 +13,7 @@ from fireredvad.core.audio_feat import AudioFeat
 from fireredvad.core.detect_model import DetectModel
 from fireredvad.core.stream_vad_postprocessor import StreamVadPostprocessor, StreamVadFrameResult
 from fireredvad.utils.param import count_model_parameters
+from fireredvad.utils.device import get_device
 
 logger = logging.getLogger(__name__)
 
@@ -44,10 +45,7 @@ class FireRedStreamVad:
 
         # Load & Build Model
         vad_model = DetectModel.from_pretrained(model_dir)
-        if config.use_gpu:
-            vad_model.cuda()
-        else:
-            vad_model.cpu()
+        vad_model.to(get_device(config.use_gpu))
         count_model_parameters(vad_model)
 
         # Build Postprocessor
@@ -78,7 +76,7 @@ class FireRedStreamVad:
 
         feat, dur = self.audio_feat.extract(audio_frame)
         if self.config.use_gpu:
-            feat = feat.cuda()
+            feat = feat.to(next(self.vad_model.parameters()).device)
 
         prob, self.model_caches = self.vad_model.forward(
             feat.unsqueeze(0), caches=self.model_caches)
@@ -90,7 +88,7 @@ class FireRedStreamVad:
     def detect_chunk(self, audio_chunk: np.ndarray) -> List[StreamVadFrameResult]:
         feats, dur = self.audio_feat.extract(audio_chunk)
         if self.config.use_gpu:
-            feats = feats.cuda()
+            feats = feats.to(next(self.vad_model.parameters()).device)
 
         probs, self.model_caches = self.vad_model.forward(
             feats.unsqueeze(0), caches=self.model_caches)
@@ -108,7 +106,7 @@ class FireRedStreamVad:
         self.reset()
         feats, dur = self.audio_feat.extract(audio)
         if self.config.use_gpu:
-            feats = feats.cuda()
+            feats = feats.to(next(self.vad_model.parameters()).device)
 
         if feats.size(0) <= self.config.chunk_max_frame:
             probs, _ = self.vad_model.forward(feats.unsqueeze(0))
