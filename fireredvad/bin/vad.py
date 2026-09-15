@@ -45,7 +45,9 @@ def main(args):
     wavs = get_wav_info(args)
     fout = None
     if args.output:
-        os.makedirs(os.path.dirname(args.output), exist_ok=True)
+        output_dir = os.path.dirname(args.output)
+        if output_dir:
+            os.makedirs(output_dir, exist_ok=True)
         fout = open(args.output, "w")
 
     vad_config = FireRedVadConfig(
